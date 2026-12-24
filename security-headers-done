@@ -14,9 +14,11 @@ It should not Create an Account when sending the wrong data ... ok
 It should Create a new Account ... ok
 It should be healthy ... ok
 It should get 200_OK from the Home Page ... ok
+It should read, list, update and delete an Account ... ok
+It should return security headers and CORS headers ... ok
 It should not Create an Account when sending the wrong media type ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 1.214s
+Ran 19 tests in 0.811s
 
 OK

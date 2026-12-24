@@ -12,6 +12,7 @@ from tests.factories import AccountFactory
 from service.common import status  # HTTP Status Codes
 from service.models import db, Account, init_db
 from service.routes import app
+from service import talisman
 
 DATABASE_URI = os.getenv(
     "DATABASE_URI", "postgresql://postgres:postgres@localhost:5432/postgres"
@@ -30,6 +31,7 @@ class TestAccountService(TestCase):
     def setUpClass(cls):
         """Run once before all tests"""
         app.config["TESTING"] = True
+        talisman.force_https = False
         app.config["DEBUG"] = False
         app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URI
         app.logger.setLevel(logging.CRITICAL)
@@ -124,3 +126,24 @@ class TestAccountService(TestCase):
         self.assertEqual(response.status_code, status.HTTP_415_UNSUPPORTED_MEDIA_TYPE)
 
     # ADD YOUR TEST CASES HERE ...
+
+    def test_read_list_update_delete(self):
+        """It should read, list, update and delete an Account"""
+        account = self._create_accounts(1)[0]
+        url = f"{BASE_URL}/{account.id}"
+        self.assertEqual(self.client.get(url).status_code, 200)
+        self.assertEqual(len(self.client.get(BASE_URL).get_json()), 1)
+        data = account.serialize()
+        data["name"] = "New Name"
+        response = self.client.put(url, json=data)
+        self.assertEqual(response.get_json()["name"], "New Name")
+        self.assertEqual(self.client.delete(url).status_code, 204)
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(self.client.put(url, json=data).status_code, 404)
+
+    def test_security_headers_and_cors(self):
+        """It should return security headers and CORS headers"""
+        response = self.client.get("/", environ_overrides={"wsgi.url_scheme": "https"})
+        self.assertEqual(response.headers.get("X-Frame-Options"), "SAMEORIGIN")
+        self.assertEqual(response.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(response.headers.get("Access-Control-Allow-Origin"), "*")
