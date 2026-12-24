@@ -50,7 +50,9 @@ spec:
         - name: image
           value: python:3.9-slim
         - name: args
-          value: ["service","--count","--max-complexity=10","--max-line-length=127","--statistics"]
+          value: ["--count","--max-complexity=10","--max-line-length=127","--statistics"]
+        - name: path
+          value: service
     - name: tests
       workspaces:
         - name: source
